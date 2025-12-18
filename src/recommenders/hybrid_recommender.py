@@ -165,6 +165,8 @@ class HybridRecommender:
                 "usercf_score": [usercf_map.get(int(i), 0.0) for i in top_items],
             }
         )
+        df["from_itemcf"] = [int(i) in itemcf_map for i in top_items]
+        df["from_usercf"] = [int(i) in usercf_map for i in top_items]
         df["combined_score"] = df["itemcf_score"] * float(alpha) + df["usercf_score"] * float(1.0 - alpha)
         df = df.merge(self.artifacts.item_meta, on="beer_beerid", how="left")
 
@@ -187,6 +189,8 @@ class HybridRecommender:
                 "combined_score",
                 "itemcf_score",
                 "usercf_score",
+                "from_itemcf",
+                "from_usercf",
                 "reason",
             ]
         ]

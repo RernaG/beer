@@ -123,6 +123,38 @@ streamlit run app.py --server.port 8501 --server.address 0.0.0.0
 
 页面左侧可以填 `artifacts` 目录（默认就是 `artifacts`）。
 
+## Web Demo（FastAPI：带中文名与图片）
+
+### 1) 资源准备：中文名 + 图片（Wikimedia/Wikipedia）
+
+训练好 `artifacts/` 后，先生成资产表（增量可重复执行）：
+
+```bash
+python -m src.asset_prep --artifacts artifacts --limit 2000 --download-images
+```
+
+说明：
+- `--download-images` 会把图片下载到 `artifacts/images/`；若不下载，前端会通过 `/assets/images/{beer_id}` 自动 302 跳转到 `image_url`。
+- 机器翻译默认使用 `deep-translator`（需要网络）。若环境不允许外网，可先关掉翻译，仅生成图片字段：
+
+```bash
+python -m src.asset_prep --artifacts artifacts --limit 2000 --translator none --download-images
+```
+
+### 2) 启动 API + 前端页面（同一个服务）
+
+```bash
+ARTIFACTS_DIR=artifacts uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+浏览器打开：`http://localhost:8000/`
+
+### 3) 关键接口
+- `GET /api/health`
+- `GET /api/recommend?user=...&topn=10&algo=itemcf|usercf|hybrid`
+- `GET /api/similar?beer_id=...&topn=10` 或 `GET /api/similar?q=...&topn=10`
+- `GET /assets/images/{beer_id}`：本地图片优先，否则跳转到 Wikipedia 图片
+
 ## 产物说明（artifacts/）
 - `X_train.npz`：用户-物品稀疏评分矩阵（CSR）
 - `S_item_item_topk.npz`：Item-Item 相似度（CSC，保留 Top-K）
@@ -132,5 +164,6 @@ streamlit run app.py --server.port 8501 --server.address 0.0.0.0
 - `item_meta.csv`：啤酒元信息（名称/风格/ABV/酒厂等）
 - `popular.csv`：热门榜（用于兜底）
 - `rerank_model.pt`：PyTorch MLP 重排模型（Hybrid 推荐使用）
+ - `beer_assets.csv`：演示网站资产表（中文名/图片URL/本地图片路径等）
 
 

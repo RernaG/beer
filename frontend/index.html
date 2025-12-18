@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beer Recommender Demo</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="title">Beer Recommender Demo</div>
+        <div class="subtitle">用户推荐 + 相似啤酒（中文名/图片来自 assets）</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <div class="cardHeader">
+          <div class="cardTitle">1) 根据当前用户做推荐</div>
+          <div class="cardHint">支持 ItemCF / UserCF / Hybrid（如有 rerank_model.pt）</div>
+        </div>
+
+        <div class="formRow">
+          <label class="label">
+            用户名
+            <input id="userInput" class="input" placeholder="例如：stcules" />
+          </label>
+          <label class="label">
+            算法
+            <select id="algoSelect" class="select">
+              <option value="itemcf">itemcf</option>
+              <option value="usercf">usercf</option>
+              <option value="hybrid">hybrid</option>
+            </select>
+          </label>
+          <label class="label">
+            TopN
+            <input id="topnInput" class="input" type="number" min="1" max="50" value="10" />
+          </label>
+          <label class="label">
+            Hybrid alpha
+            <input id="alphaInput" class="input" type="number" min="0" max="1" step="0.05" value="0.7" />
+          </label>
+          <button id="btnRecommend" class="btn primary">生成推荐</button>
+        </div>
+
+        <div class="statusRow">
+          <div id="recStatus" class="status"></div>
+        </div>
+        <div id="recGrid" class="grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="cardHeader">
+          <div class="cardTitle">2) 输入一款啤酒，输出相似啤酒</div>
+          <div class="cardHint">支持 beer_id 或关键词（英文名）</div>
+        </div>
+
+        <div class="formRow">
+          <label class="label">
+            beer_id
+            <input id="beerIdInput" class="input" type="number" min="0" placeholder="例如：52159" />
+          </label>
+          <div class="or">或</div>
+          <label class="label grow">
+            关键词
+            <input id="beerQNameInput" class="input" placeholder="例如：Caldera Ginger Beer" />
+          </label>
+          <label class="label">
+            TopN
+            <input id="simTopnInput" class="input" type="number" min="1" max="50" value="10" />
+          </label>
+          <button id="btnSimilar" class="btn primary">查找相似</button>
+        </div>
+
+        <div class="statusRow">
+          <div id="simStatus" class="status"></div>
+        </div>
+        <div id="simGrid" class="grid"></div>
+      </section>
+
+      <section class="footer">
+        <div class="muted">
+          API 状态：
+          <span id="healthText">加载中...</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+

@@ -122,6 +122,11 @@ def main() -> None:
         topk_users = st.slider("UserCF 相似用户 topk_users", min_value=20, max_value=500, value=200, step=20)
         neighbor_topk = st.selectbox("ItemCF 每个已评分物品使用的邻居上限（可选）", [None, 50, 100, 200], index=0)
 
+        if st.button("清除缓存并重载"):
+            st.cache_resource.clear()
+            st.cache_data.clear()
+            st.rerun()
+
         st.divider()
         st.subheader("用户选择")
         user_query = st.text_input("搜索用户名（包含匹配）", value="")
@@ -206,6 +211,11 @@ def main() -> None:
             st.markdown("**三路推荐结果重合度（Overlap）**")
             ov = _overlap_df(art, itemcf_df, usercf_df, hybrid_df)
             _df_show(ov, height=320)
+
+            if hybrid_df is not None and "error" not in hybrid_df.columns and "from_usercf" in hybrid_df.columns:
+                st.caption(
+                    f"Hybrid Top-{topn} 中：from_usercf={int(hybrid_df['from_usercf'].sum())}，from_itemcf={int(hybrid_df['from_itemcf'].sum())}"
+                )
 
     with colB:
         st.subheader("相似啤酒")

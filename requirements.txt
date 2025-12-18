@@ -6,3 +6,11 @@ pyarrow>=12.0
 torch>=2.0
 streamlit>=1.30
 
+# web demo (FastAPI + static frontend)
+fastapi>=0.110
+uvicorn[standard]>=0.30
+
+# asset prep (Wikipedia + MT)
+httpx>=0.27
+deep-translator>=1.11
+
